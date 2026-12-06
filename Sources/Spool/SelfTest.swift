@@ -97,6 +97,9 @@ enum SelfTest {
             check("ProRes") {
                 let (_, info) = try convert(phone, "prores", "Phone ProRes", trim: Trim(end: 1))
                 expect(info.mainVideo?.codec == "prores" && info.audio.first?.codec.hasPrefix("pcm_") == true, "ProRes: \(info.summary)")
+                // ProRes in: Apple's hardware decoder once hung FFmpeg on it.
+                let (_, back) = try convert(folder.appendingPathComponent("Phone ProRes.mov"), "movie-1080p-fast", "Phone from ProRes")
+                expect(back.mainVideo?.codec == "hevc" && back.mainVideo?.height == 1920, "From ProRes: \(back.summary)")
             }
         } catch {
             failures.append(error.localizedDescription)

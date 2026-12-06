@@ -82,6 +82,10 @@ final class ModelTests: XCTestCase {
         """
         let info = try Probe.parse(Data(json.utf8))
         XCTAssertEqual(info.containerTitle, "MKV")
+        for (brand, title) in [("qt  ", "MOV"), ("isom", "MP4"), ("M4A ", "M4A")] {
+            let mov = #"{"format":{"format_name":"mov,mp4,m4a,3gp,3g2,mj2","tags":{"major_brand":"\#(brand)"}}}"#
+            XCTAssertEqual(try Probe.parse(Data(mov.utf8)).containerTitle, title)
+        }
         XCTAssertEqual(info.duration, 7860.5)
         XCTAssertEqual(info.chapterCount, 2)
         XCTAssertEqual(info.attachmentCount, 1)
@@ -168,5 +172,27 @@ final class ModelTests: XCTestCase {
         settings.namePattern = "{preset}/{name}"
         XCTAssertEqual(OutputPlanner.fileName(pattern: settings.namePattern, input: input, settings: settings, info: nil, presetName: "Under 10 MB"),
                        "Under 10 MB-Clip")
+    }
+
+    func testAStuckFfmpegIsStopped() throws {
+        // Reports a time once and then waits forever, as ffmpeg did when Apple's decoder failed under it.
+        let script = "printf 'out_time_us=0\\nprogress=continue\\n'; exec sleep 30"
+        let start = Date()
+        let updates = LockedData()
+        XCTAssertThrowsError(try Converter.runPass(URL(fileURLWithPath: "/bin/sh"), ["-c", script], stallTimeout: 1,
+                                                   isCancelled: { false }, onUpdate: { _ in updates.append(Data([1])) })) { error in
+            guard case .failed(let message)? = error as? Tools.ToolError else { return XCTFail("\(error)") }
+            XCTAssertTrue(message.contains("stopped getting any further"), message)
+        }
+        XCTAssertEqual(updates.text.utf8.count, 1)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 6)
+    }
+
+    func testStoppingStillWinsOverTheStallWatch() throws {
+        let start = Date()
+        XCTAssertThrowsError(try Converter.runPass(URL(fileURLWithPath: "/bin/sh"), ["-c", "exec sleep 30"], stallTimeout: 60,
+                                                   isCancelled: { Date().timeIntervalSince(start) > 0.3 }, onUpdate: { _ in })) { error in
+            XCTAssertEqual(error as? Tools.ToolError, .cancelled)
+        }
     }
 }

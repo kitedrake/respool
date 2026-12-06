@@ -142,9 +142,10 @@ struct SettingsInspector: View {
                         kbpsField("Peak bit rate", value: peak) { settings.wrappedValue.peakBitrateKbps = $0 }
                     }
                 case .targetSize:
-                    LabeledContent("Largest size") {
+                    LabeledContent("Size limit") {
                         HStack(spacing: 4) {
-                            TextField("MB", value: settings.targetSizeMB, format: .number)
+                            TextField("Size limit", value: settings.targetSizeMB, format: .number)
+                                .labelsHidden()
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: 70)
                             Text("MB")
@@ -160,7 +161,7 @@ struct SettingsInspector: View {
                 }
             }
             if codec != .copy {
-                Picker("Largest size", selection: settings.resolution) {
+                Picker("Largest picture", selection: settings.resolution) {
                     ForEach(Resolution.allCases) { Text($0.title).tag($0) }
                 }
                 Picker("Frame rate", selection: settings.frameRate) {
@@ -345,7 +346,7 @@ struct SettingsInspector: View {
                 LabeledContent("Convert at once", value: value.simultaneous == 1 ? "1 video" : "\(value.simultaneous) videos")
             }
             Toggle("Decode with Apple hardware", isOn: settings.hardwareDecoding)
-                .help("Reads H.264, HEVC and ProRes with the Mac's media engine, which is faster and frees the processor for encoding.")
+                .help("Reads H.264 and HEVC with the Mac's media engine, which is faster and frees the processor for encoding.")
         } header: {
             Text("Output")
         } footer: {

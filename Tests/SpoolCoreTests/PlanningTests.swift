@@ -107,6 +107,23 @@ final class PlanningTests: XCTestCase {
         XCTAssertLessThan(Int(retry.passes[1].value(after: "-b:v")!.dropLast())!, Int(normal.passes[1].value(after: "-b:v")!.dropLast())!)
     }
 
+    func testOnlyH264AndHEVCGoToTheHardwareDecoder() throws {
+        func decoder(_ codec: String, _ pixelFormat: String) throws -> String? {
+            var info = Fixtures.phone
+            info.video[0].codec = codec
+            info.video[0].pixelFormat = pixelFormat
+            return try Fixtures.plan(info, Fixtures.preset("movie-1080p")).passes[0].value(after: "-hwaccel")
+        }
+        XCTAssertEqual(try decoder("h264", "yuv420p"), "videotoolbox")
+        XCTAssertEqual(try decoder("hevc", "yuv420p10le"), "videotoolbox")
+        // ProRes hung FFmpeg where Apple's decoder couldn't read it; 4:2:2 and other codecs aren't worth the risk.
+        XCTAssertNil(try decoder("prores", "yuv422p10le"))
+        XCTAssertNil(try decoder("h264", "yuv422p10le"))
+        XCTAssertNil(try decoder("mpeg2video", "yuv420p"))
+        XCTAssertNil(try Fixtures.plan(Fixtures.phone, Fixtures.preset("movie-1080p") { $0.hardwareDecoding = false })
+            .passes[0].value(after: "-hwaccel"))
+    }
+
     func testRemuxCopiesWhatFitsAndConvertsTheRest() throws {
         let plan = try Fixtures.plan(Fixtures.film, Fixtures.preset("remux"))
         let args = plan.passes[0]

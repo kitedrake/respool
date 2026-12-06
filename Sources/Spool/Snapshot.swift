@@ -43,7 +43,7 @@ enum Snapshot {
 
             model.showInspector = true
             resize(1240, 800)
-            await settle(800, for: "3-settings", "3-settings-dark")
+            await settle(1800, for: "3-settings", "3-settings-dark")
             capture(folder, "3-settings")
             NSApp.appearance = NSAppearance(named: .darkAqua)
             await settle(600, for: "3-settings-dark")
@@ -84,6 +84,9 @@ enum Snapshot {
             NSApp.appearance = nil
             model.add(files)
             while model.isReading || model.items.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+            for _ in 0..<40 where model.thumbnails.count < model.items.filter({ $0.info?.mainVideo != nil }).count {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             resize(700, 420)
             await settle(700, for: "9-minimum-size")
             capture(folder, "9-minimum-size")

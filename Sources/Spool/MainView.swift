@@ -298,8 +298,9 @@ struct FileRow: View {
         guard item.sourceBytes > 0, item.outputBytes > 0 else { return nil }
         let ratio = Double(item.outputBytes) / Double(item.sourceBytes)
         if !item.trim.isEmpty { return nil }
-        if ratio < 1 { return "\(Int(((1 - ratio) * 100).rounded()))% smaller" }
-        if ratio < 1.005 { return "same size" }
+        if ratio > 0.995 && ratio < 1.005 { return "same size" }
+        // A file never shrinks by 100 %: 99.7 % shows as 99 %.
+        if ratio < 1 { return "\(min(99, Int(((1 - ratio) * 100).rounded())))% smaller" }
         return "\(Int(((ratio - 1) * 100).rounded()))% bigger"
     }
 }

@@ -3,6 +3,8 @@ import Foundation
 /// What ffprobe says about a file: its streams and the facts conversions depend on.
 public struct MediaInfo: Sendable, Equatable {
     public var formatName: String
+    /// The MP4 family's major brand ("qt", "isom", "M4A"…), which tells a MOV from an MP4.
+    public var brand: String?
     public var duration: Double
     public var size: Int64
     public var bitRate: Int?
@@ -35,7 +37,13 @@ public struct MediaInfo: Sendable, Equatable {
     public var containerTitle: String {
         let names = formatName.split(separator: ",").map(String.init)
         if names.contains("matroska") { return "MKV" }
-        if names.contains("mov") || names.contains("mp4") { return "MP4/MOV" }
+        if names.contains("mov") || names.contains("mp4") {
+            switch brand {
+            case "qt": return "MOV"
+            case "M4A", "M4B": return "M4A"
+            default: return "MP4"
+            }
+        }
         let known = ["avi": "AVI", "webm": "WebM", "mpegts": "MPEG-TS", "mpeg": "MPEG", "flv": "FLV", "asf": "WMV",
                      "gif": "GIF", "ogg": "Ogg", "wav": "WAV", "mp3": "MP3", "flac": "FLAC", "aac": "AAC"]
         for name in names { if let title = known[name] { return title } }
@@ -146,6 +154,17 @@ public struct VideoStream: Sendable, Equatable {
     }
 
     public var codecTitle: String { Self.codecTitle(codec) }
+
+    /// Whether to read this stream with Apple's hardware decoder: 8-bit H.264 and 8- or 10-bit HEVC in 4:2:0. With
+    /// anything else (ProRes on a Mac without a ProRes decoder, 4:2:2 or 4:4:4 footage) it can fail, and FFmpeg can
+    /// then wait forever instead of stopping.
+    public var hardwareDecodable: Bool {
+        switch codec {
+        case "h264": return ["yuv420p", "yuvj420p"].contains(pixelFormat)
+        case "hevc": return ["yuv420p", "yuvj420p", "yuv420p10le"].contains(pixelFormat)
+        default: return false
+        }
+    }
 
     public static func codecTitle(_ codec: String) -> String {
         switch codec {
@@ -321,6 +340,7 @@ public enum Probe {
         info.size = Int64(double(format["size"]) ?? 0)
         info.bitRate = double(format["bit_rate"]).map { Int($0) }
         info.title = (format["tags"] as? [String: Any]).flatMap { tag($0, "title") }
+        info.brand = (format["tags"] as? [String: Any]).flatMap { tag($0, "major_brand") }?.trimmingCharacters(in: .whitespaces)
         info.chapterCount = (root["chapters"] as? [Any])?.count ?? 0
         for stream in root["streams"] as? [[String: Any]] ?? [] {
             let index = stream["index"] as? Int ?? 0

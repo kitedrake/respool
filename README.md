@@ -21,6 +21,18 @@ audio tracks and channels, subtitles, trimming, file names.
   moved into place when finished; a name that would replace an original or another file in the batch gets a
   number ("Film 2.mp4"). Stopping leaves no half-written files.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/settings.png">
+  <img src="docs/screenshots/settings-dark.png" alt="Spool with four videos, among them a 4K HDR film, and the settings panel open on the 1080p Movie preset">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/converted.png">
+  <img src="docs/screenshots/converted-dark.png" alt="Four videos converted with 1080p Movie, Fast, each row showing the new size" width="74%">
+</picture>
+
+*The screenshots show generated test videos, in light or dark to match your theme.*
+
 Spool's own code is open source under the GNU General Public License, version 3 or later (`LICENSE`).
 Copyright (C) 2026 omso. The app carries its own build of FFmpeg, which is GPL v3 as a whole (see
 [FFmpeg](#ffmpeg) below).
@@ -72,7 +84,9 @@ larger file.
   HDR10 layer.
 - **Crop black bars**: samples a few moments of the video and keeps everything that's ever lit.
 - **Deinterlace** (automatic for interlaced sources) and **reduce noise** (light, medium, strong).
-- **Decode with Apple hardware**: reads H.264, HEVC and ProRes with the Mac's media engine.
+- **Decode with Apple hardware**: reads H.264 and HEVC with the Mac's media engine. If that fails, the video is read
+  in software instead, with a note. A conversion that stops getting further for two minutes is stopped rather than
+  left waiting.
 
 ### Sound
 
@@ -174,7 +188,8 @@ Vision from ffprobe's output; the ffmpeg commands each preset plans for a 4K HDR
 commentary and picture subtitles and for a rotated 60 fps phone clip (scaling, tone mapping, cropping, frame rates,
 track selection and names, downmixing, subtitle handling, burn-in, size budgets, trimming); file naming and
 collisions; settings and preset storage; and real conversions with the bundled tools (a 1080p conversion, fitting a
-size, and stopping mid-way leaving no files). Those last ones are skipped unless `SPOOL_FFMPEG_DIR` points at the
+size, and stopping mid-way leaving no files); which videos go to Apple's hardware decoder; and a stuck ffmpeg being
+stopped. Those last ones are skipped unless `SPOOL_FFMPEG_DIR` points at the
 tools, which `test.sh` does.
 
 ## Known limits

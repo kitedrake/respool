@@ -144,7 +144,7 @@ public enum Planner {
         let trimmedEnd = trim.end != nil && end < info.duration - 0.01
 
         var input0: [String] = ["-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-nostats", "-progress", "pipe:1"]
-        if settings.hardwareDecoding, video != nil, codec != .copy, codec != .none { input0 += ["-hwaccel", "videotoolbox"] }
+        if settings.hardwareDecoding, video?.hardwareDecodable == true, codec != .copy, codec != .none { input0 += ["-hwaccel", "videotoolbox"] }
         if start > 0 { input0 += ["-ss", seconds(start)] }
         input0 += ["-i", input.path]
         var shared: [String] = []
