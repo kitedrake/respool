@@ -1,0 +1,120 @@
+# Releases the app when a version tag is pushed (VERSION must already match):
+#   git tag -a v1.2.3 -m "First note" -m "Second note" && git push origin v1.2.3
+# scripts/release-ci.sh builds with the update feed, runs the tests and the self-test, signs and notarizes when the
+# Apple secrets exist, and signs the update for Sparkle when SPARKLE_PRIVATE_KEY exists. This job then publishes a
+# GitHub release with the zip, update.json and FFmpeg's exact sources (marked pre-release until the app is notarized)
+# and asks kitedrake.com to rebuild, which lists it for download and in the update feed.
+# A push to main that changes this file or the scripts, and a manual run, do a dry run: everything but publishing.
+#
+# Spool carries its own FFmpeg build (scripts/build-ffmpeg.sh). The runner builds it from the pinned sources the first
+# time after the script changes, which takes 2–3 hours, and keeps it in the Actions cache; runs while it's cached skip
+# that. GitHub drops cache entries nobody used for 7 days, so a release after a quiet week builds it again.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths:
+      - ".github/workflows/release.yml"
+      - "scripts/release-ci.sh"
+      - "scripts/build-ffmpeg.sh"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: Spool
+  UPDATE_FEED_URL: https://kitedrake.com/updates/spool/appcast.xml
+  UPDATE_PUBLIC_KEY: bZkd2GDiJ0s/vz7rM4jmQ6zPnhc8CFQabZRarEUEr6o=
+  MINIMUM_MACOS: "26.0"
+  FFMPEG_CACHE_PATH: ~/Library/Caches/Kitedrake/spool-ffmpeg/out
+
+jobs:
+  release:
+    runs-on: macos-26
+    # Building FFmpeg on a cold cache takes most of this.
+    timeout-minutes: 330
+    # Tag runs use the "release" environment: give it a required reviewer to approve each release by hand.
+    environment: ${{ github.ref_type == 'tag' && 'release' || 'dry-run' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore FFmpeg
+        id: ffmpeg
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FFMPEG_CACHE_PATH }}
+          key: spool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build FFmpeg from its pinned sources
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm pkgconf meson cmake ninja autoconf automake libtool
+          sh scripts/build-ffmpeg.sh
+
+      # Saved straight away, so a later failing step doesn't throw away hours of building.
+      - name: Keep FFmpeg for the next runs
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FFMPEG_CACHE_PATH }}
+          key: spool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build, test and pack
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: sh scripts/release-ci.sh
+
+      # The GPL asks that whoever gets the app can get the exact sources of the FFmpeg inside it.
+      - name: Add FFmpeg's sources
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          cp "$(sh scripts/build-ffmpeg.sh --out-dir)/FFmpeg-sources.tar" "out/$APP_NAME-$version-FFmpeg-sources.tar"
+          ls -l out
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          python3 -c "import json, sys; sys.exit(0 if json.load(open('out/update.json'))['notarized'] else 1)" \
+            || flags="--prerelease"
+          gh release create "$GITHUB_REF_NAME" out/*.zip out/update.json out/*-FFmpeg-sources.tar \
+            --title "$APP_NAME ${GITHUB_REF_NAME#v}" --notes-file out/notes.md $flags
+
+      # A release starts the site's deploy workflow, so kitedrake.com lists it right away. SITE_REPO names the site's
+      # repository and SITE_DISPATCH_TOKEN may run its workflows (Actions read and write on that repository only).
+      # A dry run only checks that the token reaches the site. Without them the site lists it at its next daily build.
+      - name: Ask kitedrake.com to list the release
+        env:
+          SITE_DISPATCH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          SITE_REPO: ${{ secrets.SITE_REPO }}
+        run: |
+          if [ -z "$SITE_DISPATCH_TOKEN" ] || [ -z "$SITE_REPO" ]; then
+            echo "::notice::SITE_DISPATCH_TOKEN or SITE_REPO isn't set, so kitedrake.com lists releases at its next daily build."
+            exit 0
+          fi
+          workflow="https://api.github.com/repos/$SITE_REPO/actions/workflows/deploy.yml"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $SITE_DISPATCH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$workflow/dispatches" -d '{"ref":"main"}'
+          else
+            curl -fsS -o /dev/null -H "Authorization: Bearer $SITE_DISPATCH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$workflow"
+            echo "The token reaches the site's deploy workflow."
+          fi

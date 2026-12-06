@@ -165,9 +165,9 @@ build/Spool.app/Contents/MacOS/Spool --self-test FOLDER
 build/Spool.app/Contents/MacOS/Spool --help              # every option
 ```
 
-## Updates
+## Updates and releases
 
-Released copies can update themselves with [Sparkle](https://sparkle-project.org) 2.10.1 (pinned in
+Released copies update themselves with [Sparkle](https://sparkle-project.org) 2.10.1 (pinned in
 `Package.swift`). A plain `./build.sh`, and omso Builder's builds, have no update feed: they never check for
 updates and show no update menu items. A release build gets its feed and key from the environment:
 
@@ -176,6 +176,28 @@ updates and show no update menu items. A release build gets its feed and key fro
 | `UPDATE_FEED_URL` | the update feed, `<site>/updates/spool/appcast.xml` |
 | `UPDATE_PUBLIC_KEY` | the EdDSA public key; an update signed with any other key is refused |
 | `SIGN_IDENTITY` | codesign identity: a Developer ID for releases (default: ad-hoc) |
+
+To release: bump `VERSION` and push it, then push an annotated tag whose message is the release notes, one note per
+line:
+
+```sh
+git tag -a v1.2.3 -m "First note" -m "Second note" && git push origin v1.2.3
+```
+
+The Release workflow (`.github/workflows/release.yml`) runs `scripts/release-ci.sh` on a GitHub Mac: it builds with
+the update feed, runs the tests and the self-test, signs and notarizes the app when the Apple secrets are set, signs
+the update when `SPARKLE_PRIVATE_KEY` is set, and publishes a GitHub release with the zip, `update.json` and
+`Spool-<version>-FFmpeg-sources.tar` (a pre-release until it's notarized). kitedrake.com then lists it for download
+and, once it's signed and notarized, in the update feed. A push to `main` that changes the workflow or the scripts
+does a dry run without publishing. `scripts/release-ci.sh` is the same file in every Kitedrake app repository:
+change all copies together.
+
+Before that, the workflow needs FFmpeg: the first run after `scripts/build-ffmpeg.sh` changes builds it on the
+runner from the pinned sources (2–3 hours on GitHub's Macs) and keeps it in the Actions cache, so later runs skip
+it. GitHub drops cache entries no run has used for 7 days, so a release after a quiet week builds FFmpeg again.
+
+`FFmpeg-sources.tar` holds every source the FFmpeg build used, exactly as downloaded (Git sources without their
+history), with `SOURCES.txt` and `build-ffmpeg.sh`: what the GPL asks to be offered with the app.
 
 ## Tests
 
@@ -216,5 +238,7 @@ Sources/SpoolCore/          engine, no UI
   OutputPlanner.swift       output names and folders, collisions, folder scanning
 Sources/Spool/              SwiftUI app: list, bar, settings, command line, self-test, snapshots, updates
 Tests/SpoolCoreTests/       generated fixtures and engine tests
-scripts/build-ffmpeg.sh     the FFmpeg build
+scripts/build-ffmpeg.sh     the FFmpeg build, and the archive of its sources
+scripts/release-ci.sh       build, test and pack a release (shared by the Kitedrake apps)
+.github/workflows/          the Release workflow
 ```

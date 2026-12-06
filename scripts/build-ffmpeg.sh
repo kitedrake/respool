@@ -2,6 +2,10 @@
 # Builds the two FFmpeg tools Spool runs (ffmpeg and ffprobe) from pinned official sources, universal (Apple silicon
 # and Intel), and prints the folder holding them (bin/, licenses/, SOURCES.txt) as its last line. build.sh and test.sh
 # call it. Finished work is kept, so after the first run (about 20–30 minutes) it returns at once.
+# `--out-dir` only prints where this recipe's build goes (scripts/ffmpeg-prebuilt.sh uses it).
+#
+# The folder also gets FFmpeg-sources.tar: every source the build used, exactly as fetched, which the release
+# workflow attaches to each release (the GPL asks that whoever gets the app can get these).
 #
 # Needs Xcode or the Command Line Tools, and from Homebrew:
 #   brew install nasm pkgconf meson cmake ninja autoconf automake libtool
@@ -54,7 +58,11 @@ key="$(printf '%s\n' "$RECIPE $FFMPEG_SHA256 $X264_COMMIT $X265_SHA256 $SVTAV1_C
   "$FFMPEG_FLAGS" "$ARCHS $MACOSX_DEPLOYMENT_TARGET" | shasum -a 256 | cut -c1-12)"
 probe_key="$(printf '%s\n' "$key" "$FFPROBE_FLAGS" | shasum -a 256 | cut -c1-12)"
 out="$cache/out/$probe_key"
-if [ -x "$out/bin/ffmpeg" ] && [ -x "$out/bin/ffprobe" ] && [ -f "$out/SOURCES.txt" ]; then
+if [ "${1:-}" = "--out-dir" ]; then
+  echo "$out"
+  exit 0
+fi
+if [ -x "$out/bin/ffmpeg" ] && [ -x "$out/bin/ffprobe" ] && [ -f "$out/SOURCES.txt" ] && [ -f "$out/FFmpeg-sources.tar" ]; then
   echo "$out"
   exit 0
 fi
@@ -302,7 +310,22 @@ Opus $OPUS_VERSION  $OPUS_URL   SHA-256 $OPUS_SHA256
 
 FFmpeg configure flags for ffmpeg: $(echo $FFMPEG_FLAGS)
 FFmpeg configure flags for ffprobe: $(echo $FFPROBE_FLAGS)
+
+Each Spool release at https://github.com/kitedrake/spool/releases has these exact sources attached
+(Spool-<version>-FFmpeg-sources.tar), with this file and scripts/build-ffmpeg.sh to build them the same way.
 EOF
+# The sources as used: the downloaded tarballs, and the Git checkouts (submodules included) without their history.
+log "Packing the sources"
+sources="$out.part/FFmpeg-sources"
+mkdir -p "$sources"
+for url in "$FFMPEG_URL" "$X265_URL" "$DAV1D_URL" "$OPUS_URL"; do cp "$src/$(basename "$url")" "$sources/"; done
+for name in "x264-$X264_COMMIT" "svt-av1-$SVTAV1_COMMIT" "zimg-$ZIMG_COMMIT"; do
+  tar -C "$src" --uid 0 --gid 0 --numeric-owner --exclude .git --exclude .spool-fetched -cJf "$sources/$name.tar.xz" "$name"
+done
+cp "$out.part/SOURCES.txt" scripts/build-ffmpeg.sh "$sources/"
+# Owner 0 and no user names: the archive is published.
+tar -C "$out.part" --uid 0 --gid 0 --numeric-owner -cf "$out.part/FFmpeg-sources.tar" FFmpeg-sources
+rm -rf "$sources"
 rm -rf "$out"
 mv "$out.part" "$out"
 log "Built ffmpeg and ffprobe ($(du -sh "$out/bin" | cut -f1) for both)"
