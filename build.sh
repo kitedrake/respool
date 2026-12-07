@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Spool.app into build/, universal (Apple silicon and Intel). Uses Xcode's toolchain when Xcode is installed
+# Builds Respool.app into build/, universal (Apple silicon and Intel). Uses Xcode's toolchain when Xcode is installed
 # (the Command Line Tools don't include the macOS 26 SDK that SwiftUI's Liquid Glass needs).
 #
 # The app carries ffmpeg and ffprobe, built by scripts/build-ffmpeg.sh from pinned sources. The first build makes them
@@ -8,7 +8,7 @@
 # A plain ./build.sh makes a local build: ad-hoc signed, with no update feed, so it never checks for updates.
 # Release builds set (see "Updates and releases" in the README):
 #   SIGN_IDENTITY      codesign identity, e.g. "Developer ID Application: …" (default "-", ad-hoc)
-#   UPDATE_FEED_URL    the Sparkle update feed, e.g. https://example.com/updates/spool/appcast.xml
+#   UPDATE_FEED_URL    the Sparkle update feed, e.g. https://example.com/updates/respool/appcast.xml
 #   UPDATE_PUBLIC_KEY  the EdDSA public key (base64) whose private half signs the updates
 set -eu
 cd "$(dirname "$0")"
@@ -34,24 +34,24 @@ if ! /usr/bin/sandbox-exec -p '(version 1)(allow default)' /usr/bin/true 2>/dev/
 # Universal: Apple silicon (arm64) and Intel (x86_64). With more than one --arch, SwiftPM builds with its Xcode-style
 # build system, which puts the products in another folder; --show-bin-path with the same flags names it.
 arch_flags="--arch arm64 --arch x86_64"
-xcrun swift build $spm_flags $arch_flags -c release --product Spool
+xcrun swift build $spm_flags $arch_flags -c release --product Respool
 bindir="$(xcrun swift build $spm_flags $arch_flags -c release --show-bin-path)"
-app="build/Spool.app"
+app="build/Respool.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Licenses" "$app/Contents/Frameworks" "$app/Contents/Helpers"
-cp "$bindir/Spool" "$app/Contents/MacOS/Spool"
-# Sparkle, for in-app updates. Spool isn't sandboxed, so Sparkle's XPC services aren't needed.
+cp "$bindir/Respool" "$app/Contents/MacOS/Respool"
+# Sparkle, for in-app updates. Respool isn't sandboxed, so Sparkle's XPC services aren't needed.
 framework="$app/Contents/Frameworks/Sparkle.framework"
 ditto "$bindir/Sparkle.framework" "$framework"
 rm -rf "$framework/XPCServices" "$framework/Versions/B/XPCServices"
-if ! otool -l "$app/Contents/MacOS/Spool" | grep -q "@executable_path/../Frameworks"; then
-  install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/Spool"
+if ! otool -l "$app/Contents/MacOS/Respool" | grep -q "@executable_path/../Frameworks"; then
+  install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/Respool"
 fi
 # FFmpeg's tools (GPL v3), with the licences of everything in them and where their exact sources are.
 cp "$ffmpeg_dir/bin/ffmpeg" "$ffmpeg_dir/bin/ffprobe" "$app/Contents/Helpers/"
 cp "$ffmpeg_dir/licenses/"* "$app/Contents/Resources/Licenses/"
 cp "$ffmpeg_dir/SOURCES.txt" "$app/Contents/Resources/Licenses/FFmpeg-SOURCES.txt"
-cp LICENSE "$app/Contents/Resources/Licenses/Spool-LICENSE.txt"
+cp LICENSE "$app/Contents/Resources/Licenses/Respool-LICENSE.txt"
 updates=""
 if [ -n "$feed" ]; then
   updates="<key>SUFeedURL</key><string>$feed</string>
@@ -63,10 +63,10 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Spool</string>
-  <key>CFBundleDisplayName</key><string>Spool</string>
-  <key>CFBundleIdentifier</key><string>com.kitedrake.spool</string>
-  <key>CFBundleExecutable</key><string>Spool</string>
+  <key>CFBundleName</key><string>Respool</string>
+  <key>CFBundleDisplayName</key><string>Respool</string>
+  <key>CFBundleIdentifier</key><string>com.kitedrake.respool</string>
+  <key>CFBundleExecutable</key><string>Respool</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${version}</string>
@@ -75,7 +75,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Spool by omso. GNU GPL v3 or later. Encoding by FFmpeg, x264, x265, SVT-AV1, dav1d, zimg and Opus (see Resources/Licenses).</string>
+  <key>NSHumanReadableCopyright</key><string>Respool by omso. GNU GPL v3 or later. Encoding by FFmpeg, x264, x265, SVT-AV1, dav1d, zimg and Opus (see Resources/Licenses).</string>
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>

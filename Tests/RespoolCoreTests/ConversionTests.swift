@@ -1,13 +1,13 @@
 import XCTest
-@testable import SpoolCore
+@testable import RespoolCore
 
-/// Real conversions with the ffmpeg that test.sh points SPOOL_FFMPEG_DIR at; skipped without it.
+/// Real conversions with the ffmpeg that test.sh points RESPOOL_FFMPEG_DIR at; skipped without it.
 final class ConversionTests: XCTestCase {
     var folder: URL!
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(Tools.isAvailable, "Set SPOOL_FFMPEG_DIR (test.sh does) to run real conversions.")
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("spool-conversion-\(UUID().uuidString)")
+        try XCTSkipUnless(Tools.isAvailable, "Set RESPOOL_FFMPEG_DIR (test.sh does) to run real conversions.")
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("respool-conversion-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 

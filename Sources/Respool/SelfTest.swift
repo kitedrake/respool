@@ -1,12 +1,12 @@
 import Foundation
-import SpoolCore
+import RespoolCore
 
-/// `Spool --self-test FOLDER`: makes test videos in FOLDER with the bundled ffmpeg (an HDR "film" in MKV with
+/// `Respool --self-test FOLDER`: makes test videos in FOLDER with the bundled ffmpeg (an HDR "film" in MKV with
 /// letterbox bars, a 7.1, a 5.1 and a commentary track, subtitles and chapters; a portrait phone clip), converts them
 /// with the presets and checks the results with ffprobe.
 enum SelfTest {
     static func run(folder: URL?) -> Int32 {
-        let folder = folder ?? FileManager.default.temporaryDirectory.appendingPathComponent("Spool self-test \(UUID().uuidString.prefix(6))")
+        let folder = folder ?? FileManager.default.temporaryDirectory.appendingPathComponent("Respool self-test \(UUID().uuidString.prefix(6))")
         var failures: [String] = []
         func expect(_ condition: Bool, _ message: String) {
             if !condition { failures.append(message) }

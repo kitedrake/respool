@@ -1,5 +1,5 @@
 import AppKit
-import SpoolCore
+import RespoolCore
 import SwiftUI
 
 /// The floating glass bar: preset, resolution, quality or size, destination and the Convert button.

@@ -1,4 +1,4 @@
-// Draws the Spool app icon (1024×1024 PNG): a film reel with a strip of film running off it, on a teal tile.
+// Draws the Respool app icon (1024×1024 PNG): a film reel with a strip of film running off it, on a teal tile.
 // Run by icon/make-icns.sh.
 import AppKit
 

@@ -1,5 +1,5 @@
 import Foundation
-@testable import SpoolCore
+@testable import RespoolCore
 
 /// Made-up files for planning tests: no ffmpeg needed.
 enum Fixtures {

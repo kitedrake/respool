@@ -69,7 +69,7 @@ public enum Planner {
         /// Apple's encoders take a quality number only on Apple silicon.
         public var appleSilicon: Bool
 
-        public init(crop: CropRect? = nil, passLogPrefix: String = NSTemporaryDirectory() + "spool-pass",
+        public init(crop: CropRect? = nil, passLogPrefix: String = NSTemporaryDirectory() + "respool-pass",
                     bitrateScale: Double = 1, appleSilicon: Bool = Planner.isAppleSilicon) {
             self.crop = crop
             self.passLogPrefix = passLogPrefix

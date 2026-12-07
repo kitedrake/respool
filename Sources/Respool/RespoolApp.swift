@@ -1,5 +1,5 @@
 import AppKit
-import SpoolCore
+import RespoolCore
 import SwiftUI
 
 @main
@@ -9,16 +9,16 @@ enum Main {
         if ["--convert", "--info", "--presets", "--self-test", "--help"].contains(arguments.first ?? "") {
             exit(CommandLineTool.run(arguments))
         }
-        SpoolApp.main()
+        RespoolApp.main()
     }
 }
 
-struct SpoolApp: App {
+struct RespoolApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel.shared
 
     var body: some Scene {
-        Window("Spool", id: "main") {
+        Window("Respool", id: "main") {
             RootView()
                 .environment(model)
                 .frame(minWidth: 700, minHeight: 420)
@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             guard AppModel.shared.isConverting else { return .terminateNow }
             let alert = NSAlert()
-            alert.messageText = "Spool is still converting."
+            alert.messageText = "Respool is still converting."
             alert.informativeText = "If you quit now, the videos being converted are left unfinished and removed. Your originals are untouched."
             alert.addButton(withTitle: "Quit Anyway")
             alert.addButton(withTitle: "Keep Converting")

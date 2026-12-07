@@ -1,10 +1,10 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Spool: drag-and-drop video converter with presets (1080p movies, small files for messaging, streaming quality,
+// Respool: drag-and-drop video converter with presets (1080p movies, small files for messaging, streaming quality,
 // editing and remuxing). The encoding itself is done by FFmpeg, built by scripts/build-ffmpeg.sh and carried in the app.
 let package = Package(
-    name: "Spool",
+    name: "Respool",
     platforms: [.macOS(.v26)],
     dependencies: [
         // In-app updates (release builds only; see build.sh). Pinned: bump deliberately.
@@ -12,20 +12,20 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "SpoolCore",
-            path: "Sources/SpoolCore",
+            name: "RespoolCore",
+            path: "Sources/RespoolCore",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .executableTarget(
-            name: "Spool",
-            dependencies: ["SpoolCore", .product(name: "Sparkle", package: "Sparkle")],
-            path: "Sources/Spool",
+            name: "Respool",
+            dependencies: ["RespoolCore", .product(name: "Sparkle", package: "Sparkle")],
+            path: "Sources/Respool",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
-            name: "SpoolCoreTests",
-            dependencies: ["SpoolCore"],
-            path: "Tests/SpoolCoreTests",
+            name: "RespoolCoreTests",
+            dependencies: ["RespoolCore"],
+            path: "Tests/RespoolCoreTests",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

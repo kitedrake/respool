@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "name": "Spool",
+  "name": "Respool",
   "notes": [
-    "Release build of Spool.app (ad-hoc signed, carrying its own FFmpeg build), the engine tests, and a self-test that converts a generated HDR film and phone clip with the presets and checks the results; then copies Spool.app into /Applications/omso.",
+    "Release build of Respool.app (ad-hoc signed, carrying its own FFmpeg build), the engine tests, and a self-test that converts a generated HDR film and phone clip with the presets and checks the results; then copies Respool.app into /Applications/omso.",
     "Needs Xcode 26 or newer (macOS 26 SDK). The first build also builds FFmpeg from source (about 20–30 minutes) and needs Homebrew's nasm, pkgconf, meson, cmake, ninja, autoconf, automake and libtool."
   ],
   "products": [
     {
-      "name": "Spool",
+      "name": "Respool",
       "configuration": "Release",
       "steps": [
         {"name": "Build", "run": ["/bin/sh", "{source}/build.sh"]},
         {"name": "Test", "run": ["/bin/sh", "{source}/test.sh"], "env": {"TMPDIR": "{tmp}"}},
-        {"name": "Self-test", "run": ["{source}/build/Spool.app/Contents/MacOS/Spool", "--self-test", "{run}/self-test"]}
+        {"name": "Self-test", "run": ["{source}/build/Respool.app/Contents/MacOS/Respool", "--self-test", "{run}/self-test"]}
       ],
       "install": [
-        {"copy": "build/Spool.app", "to": "/Applications/omso"}
+        {"copy": "build/Respool.app", "to": "/Applications/omso"}
       ]
     }
   ]

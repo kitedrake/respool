@@ -1,5 +1,5 @@
 import AppKit
-import SpoolCore
+import RespoolCore
 import SwiftUI
 
 struct RootView: View {
@@ -23,7 +23,7 @@ struct RootView: View {
         }
         .overlay(alignment: .top) {
             if model.toolsMissing {
-                Label("Spool's FFmpeg tools are missing from the app, so it can't read or convert videos. Reinstall Spool.",
+                Label("Respool's FFmpeg tools are missing from the app, so it can't read or convert videos. Reinstall Respool.",
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.callout)
                     .padding(10)
@@ -43,7 +43,7 @@ struct RootView: View {
                     .allowsHitTesting(false)
             }
         }
-        .navigationTitle("Spool")
+        .navigationTitle("Respool")
         .navigationSubtitle(subtitle)
         .toolbar {
             ToolbarItemGroup {

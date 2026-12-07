@@ -1,5 +1,5 @@
 import XCTest
-@testable import SpoolCore
+@testable import RespoolCore
 
 final class PlanningTests: XCTestCase {
     func testMoviePresetOnA4KHDRFilm() throws {

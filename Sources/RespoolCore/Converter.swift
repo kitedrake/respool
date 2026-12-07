@@ -31,8 +31,8 @@ public enum Converter {
         let fileManager = FileManager.default
         let directory = output.deletingLastPathComponent()
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-        let temp = directory.appendingPathComponent(".\(output.deletingPathExtension().lastPathComponent).spool-\(UUID().uuidString.prefix(8)).\(output.pathExtension)")
-        let work = fileManager.temporaryDirectory.appendingPathComponent("spool-\(UUID().uuidString)", isDirectory: true)
+        let temp = directory.appendingPathComponent(".\(output.deletingPathExtension().lastPathComponent).respool-\(UUID().uuidString.prefix(8)).\(output.pathExtension)")
+        let work = fileManager.temporaryDirectory.appendingPathComponent("respool-\(UUID().uuidString)", isDirectory: true)
         try fileManager.createDirectory(at: work, withIntermediateDirectories: true)
         defer {
             try? fileManager.removeItem(at: temp)

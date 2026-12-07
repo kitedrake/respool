@@ -6,9 +6,9 @@
 # and asks kitedrake.com to rebuild, which lists it for download and in the update feed.
 # A push to main that changes this file or the scripts, and a manual run, do a dry run: everything but publishing.
 #
-# Spool carries its own FFmpeg build (scripts/build-ffmpeg.sh). The runner builds it from the pinned sources the first
-# time after the script changes, which takes 2–3 hours, and keeps it in the Actions cache; runs while it's cached skip
-# that. GitHub drops cache entries nobody used for 7 days, so a release after a quiet week builds it again.
+# Respool carries its own FFmpeg build (scripts/build-ffmpeg.sh). The runner builds it from the pinned sources the
+# first time after the script changes, which takes 2–3 hours, and keeps it in the Actions cache; runs while it's cached
+# skip that. GitHub drops cache entries nobody used for 7 days, so a release after a quiet week builds it again.
 
 name: Release
 
@@ -30,11 +30,11 @@ permissions:
   contents: write
 
 env:
-  APP_NAME: Spool
-  UPDATE_FEED_URL: https://kitedrake.com/updates/spool/appcast.xml
+  APP_NAME: Respool
+  UPDATE_FEED_URL: https://kitedrake.com/updates/respool/appcast.xml
   UPDATE_PUBLIC_KEY: bZkd2GDiJ0s/vz7rM4jmQ6zPnhc8CFQabZRarEUEr6o=
   MINIMUM_MACOS: "26.0"
-  FFMPEG_CACHE_PATH: ~/Library/Caches/Kitedrake/spool-ffmpeg/out
+  FFMPEG_CACHE_PATH: ~/Library/Caches/Kitedrake/respool-ffmpeg/out
 
 jobs:
   release:
@@ -51,7 +51,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.FFMPEG_CACHE_PATH }}
-          key: spool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+          key: respool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
 
       - name: Build FFmpeg from its pinned sources
         if: steps.ffmpeg.outputs.cache-hit != 'true'
@@ -65,7 +65,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.FFMPEG_CACHE_PATH }}
-          key: spool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+          key: respool-ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
 
       - name: Build, test and pack
         env:

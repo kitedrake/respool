@@ -9,17 +9,17 @@ public enum Tools {
 
         public var errorDescription: String? {
             switch self {
-            case .missing(let tool): return "Spool can't find its \(tool) tool. Reinstall Spool."
+            case .missing(let tool): return "Respool can't find its \(tool) tool. Reinstall Respool."
             case .failed(let message): return message
             case .cancelled: return "Stopped."
             }
         }
     }
 
-    /// The folder holding ffmpeg and ffprobe: `SPOOL_FFMPEG_DIR` when set (tests, development), else the app's
+    /// The folder holding ffmpeg and ffprobe: `RESPOOL_FFMPEG_DIR` when set (tests, development), else the app's
     /// `Contents/Helpers`, else the folder next to the running binary.
     public static var directory: URL? {
-        if let path = ProcessInfo.processInfo.environment["SPOOL_FFMPEG_DIR"], !path.isEmpty {
+        if let path = ProcessInfo.processInfo.environment["RESPOOL_FFMPEG_DIR"], !path.isEmpty {
             return URL(fileURLWithPath: path, isDirectory: true)
         }
         let candidates = [
@@ -115,8 +115,8 @@ public enum Tools {
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let all = lines.joined(separator: "\n")
         if all.contains("No space left on device") { return "The disk is full." }
-        if all.contains("Permission denied") { return "Spool isn't allowed to write there. Choose another folder." }
-        if all.contains("Invalid data found when processing input") { return "This file is damaged or isn't a video Spool can read." }
+        if all.contains("Permission denied") { return "Respool isn't allowed to write there. Choose another folder." }
+        if all.contains("Invalid data found when processing input") { return "This file is damaged or isn't a video Respool can read." }
         if all.contains("Error initializing output stream") || all.contains("Error while opening encoder") {
             if let detail = lines.last(where: { !$0.hasPrefix("Error initializing") && !$0.hasPrefix("Conversion failed") }) {
                 return "The encoder couldn't start: \(detail)"

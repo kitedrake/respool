@@ -1,19 +1,19 @@
 import AppKit
-import SpoolCore
+import RespoolCore
 import SwiftUI
 
-/// Development aid: `SPOOL_SNAPSHOT=<folder> SPOOL_FILES=<a:b:c>` adds the files, saves PNGs of the main states (light
-/// and dark, default and minimum size) into the folder, converts copies into `<folder>/converted` and quits.
-/// `SPOOL_SNAPSHOT_ONLY=<name>,<name>` takes only those shots and skips the waits for the others. Settings are
+/// Development aid: `RESPOOL_SNAPSHOT=<folder> RESPOOL_FILES=<a:b:c>` adds the files, saves PNGs of the main states
+/// (light and dark, default and minimum size) into the folder, converts copies into `<folder>/converted` and quits.
+/// `RESPOOL_SNAPSHOT_ONLY=<name>,<name>` takes only those shots and skips the waits for the others. Settings are
 /// restored afterwards; originals are never touched.
 enum Snapshot {
     nonisolated(unsafe) private static var only: Set<String>?
 
     static func runIfRequested(_ model: AppModel) {
         let environment = ProcessInfo.processInfo.environment
-        guard let folder = environment["SPOOL_SNAPSHOT"].map({ URL(fileURLWithPath: $0, isDirectory: true) }) else { return }
-        let files = (environment["SPOOL_FILES"] ?? "").split(separator: ":").map { URL(fileURLWithPath: String($0)) }
-        only = environment["SPOOL_SNAPSHOT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        guard let folder = environment["RESPOOL_SNAPSHOT"].map({ URL(fileURLWithPath: $0, isDirectory: true) }) else { return }
+        let files = (environment["RESPOOL_FILES"] ?? "").split(separator: ":").map { URL(fileURLWithPath: String($0)) }
+        only = environment["RESPOOL_SNAPSHOT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
         func settle(_ milliseconds: Int, for names: String...) async {
             guard names.contains(where: wanted) else { return }
             try? await Task.sleep(for: .milliseconds(milliseconds))

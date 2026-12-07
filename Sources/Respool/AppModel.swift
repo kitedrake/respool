@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import SpoolCore
+import RespoolCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -56,13 +56,13 @@ final class AppModel {
     private var activity: NSObjectProtocol?
     private let queue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "Spool conversions"
+        queue.name = "Respool conversions"
         queue.qualityOfService = .userInitiated
         return queue
     }()
     private let readers: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "Spool readers"
+        queue.name = "Respool readers"
         queue.qualityOfService = .userInitiated
         queue.maxConcurrentOperationCount = 4
         return queue

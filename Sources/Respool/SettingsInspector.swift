@@ -1,5 +1,5 @@
 import AppKit
-import SpoolCore
+import RespoolCore
 import SwiftUI
 
 /// Every setting, grouped. The bar covers the common choices; this is for the rest.
@@ -7,7 +7,7 @@ struct SettingsInspector: View {
     @Environment(AppModel.self) private var model
 
     /// Snapshot mode scrolls the panel to a section by posting this with the section's ID.
-    static let scrollRequest = Notification.Name("SpoolScrollSettings")
+    static let scrollRequest = Notification.Name("RespoolScrollSettings")
 
     var body: some View {
         @Bindable var model = model

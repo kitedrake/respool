@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the two FFmpeg tools Spool runs (ffmpeg and ffprobe) from pinned official sources, universal (Apple silicon
+# Builds the two FFmpeg tools Respool runs (ffmpeg and ffprobe) from pinned official sources, universal (Apple silicon
 # and Intel), and prints the folder holding them (bin/, licenses/, SOURCES.txt) as its last line. build.sh and test.sh
 # call it. Finished work is kept, so after the first run (about 20–30 minutes) it returns at once.
 # `--out-dir` only prints where this recipe's build goes (scripts/ffmpeg-prebuilt.sh uses it).
@@ -9,9 +9,9 @@
 #
 # Needs Xcode or the Command Line Tools, and from Homebrew:
 #   brew install nasm pkgconf meson cmake ninja autoconf automake libtool
-# Downloads and builds go to ~/Library/Caches/Kitedrake/spool-ffmpeg (SPOOL_FFMPEG_CACHE moves it). Every library is
+# Downloads and builds go to ~/Library/Caches/Kitedrake/respool-ffmpeg (RESPOOL_FFMPEG_CACHE moves it). Every library is
 # linked in statically, so the tools need nothing outside the app. x264 and x265 are GPL, which makes these builds
-# GPL v3, like Spool itself; SOURCES.txt and licenses/ go into the app with them.
+# GPL v3, like Respool itself; SOURCES.txt and licenses/ go into the app with them.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -52,7 +52,7 @@ RECIPE=1
 
 ARCHS="arm64 x86_64"
 export MACOSX_DEPLOYMENT_TARGET=13.0
-cache="${SPOOL_FFMPEG_CACHE:-$HOME/Library/Caches/Kitedrake/spool-ffmpeg}"
+cache="${RESPOOL_FFMPEG_CACHE:-$HOME/Library/Caches/Kitedrake/respool-ffmpeg}"
 src="$cache/src"
 key="$(printf '%s\n' "$RECIPE $FFMPEG_SHA256 $X264_COMMIT $X265_SHA256 $SVTAV1_COMMIT $DAV1D_SHA256 $ZIMG_COMMIT $OPUS_SHA256" \
   "$FFMPEG_FLAGS" "$ARCHS $MACOSX_DEPLOYMENT_TARGET" | shasum -a 256 | cut -c1-12)"
@@ -100,13 +100,13 @@ fetch_tar() {  # url sha256
 
 fetch_git() {  # name repo commit
   dir="$src/$1-$3"
-  if [ ! -f "$dir/.spool-fetched" ]; then
+  if [ ! -f "$dir/.respool-fetched" ]; then
     log "Fetching $2 at $3"
     rm -rf "$dir"
     git clone --quiet --no-checkout "$2" "$dir"
     git -C "$dir" -c advice.detachedHead=false checkout --quiet "$3"
     git -C "$dir" submodule --quiet update --init --recursive
-    touch "$dir/.spool-fetched"
+    touch "$dir/.respool-fetched"
   fi
   [ "$(git -C "$dir" rev-parse HEAD)" = "$3" ] || { log "$dir isn't at $3."; exit 1; }
 }
@@ -297,7 +297,7 @@ cp "$first/dav1d/COPYING" "$out.part/licenses/dav1d-COPYING.txt"
 cp "$first/zimg/COPYING" "$out.part/licenses/zimg-COPYING.txt"
 cp "$first/opus/COPYING" "$out.part/licenses/Opus-COPYING.txt"
 cat > "$out.part/SOURCES.txt" <<EOF
-Spool runs ffmpeg and ffprobe, built from these unmodified sources by scripts/build-ffmpeg.sh in Spool's source
+Respool runs ffmpeg and ffprobe, built from these unmodified sources by scripts/build-ffmpeg.sh in Respool's source
 repository, universal (arm64 and x86_64), with every library linked in statically. The build is GPL v3.
 
 FFmpeg $FFMPEG_VERSION   $FFMPEG_URL   SHA-256 $FFMPEG_SHA256
@@ -311,8 +311,8 @@ Opus $OPUS_VERSION  $OPUS_URL   SHA-256 $OPUS_SHA256
 FFmpeg configure flags for ffmpeg: $(echo $FFMPEG_FLAGS)
 FFmpeg configure flags for ffprobe: $(echo $FFPROBE_FLAGS)
 
-Each Spool release at https://github.com/kitedrake/spool/releases has these exact sources attached
-(Spool-<version>-FFmpeg-sources.tar), with this file and scripts/build-ffmpeg.sh to build them the same way.
+Each Respool release at https://github.com/kitedrake/respool/releases has these exact sources attached
+(Respool-<version>-FFmpeg-sources.tar), with this file and scripts/build-ffmpeg.sh to build them the same way.
 EOF
 # The sources as used: the downloaded tarballs, and the Git checkouts (submodules included) without their history.
 log "Packing the sources"
@@ -320,7 +320,7 @@ sources="$out.part/FFmpeg-sources"
 mkdir -p "$sources"
 for url in "$FFMPEG_URL" "$X265_URL" "$DAV1D_URL" "$OPUS_URL"; do cp "$src/$(basename "$url")" "$sources/"; done
 for name in "x264-$X264_COMMIT" "svt-av1-$SVTAV1_COMMIT" "zimg-$ZIMG_COMMIT"; do
-  tar -C "$src" --uid 0 --gid 0 --numeric-owner --exclude .git --exclude .spool-fetched -cJf "$sources/$name.tar.xz" "$name"
+  tar -C "$src" --uid 0 --gid 0 --numeric-owner --exclude .git --exclude .respool-fetched -cJf "$sources/$name.tar.xz" "$name"
 done
 cp "$out.part/SOURCES.txt" scripts/build-ffmpeg.sh "$sources/"
 # Owner 0 and no user names: the archive is published.

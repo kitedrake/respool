@@ -385,7 +385,7 @@ public struct ConversionSettings: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// Decodes saved settings. Unknown values (from a newer Spool, say) fall back to their defaults one by one.
+    /// Decodes saved settings. Unknown values (from a newer Respool, say) fall back to their defaults one by one.
     public static func decode(_ data: Data) -> ConversionSettings {
         guard let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let defaultsData = try? JSONEncoder().encode(ConversionSettings()),

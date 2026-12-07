@@ -1,4 +1,4 @@
-# Spool
+# Respool
 
 A macOS app (SwiftUI, Liquid Glass) for converting videos. Drop files or whole folders on the window (or the Dock
 icon), pick a preset, press **Convert**. The presets cover the everyday jobs: a 4K film turned into a normal 1080p
@@ -23,7 +23,7 @@ audio tracks and channels, subtitles, trimming, file names.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/settings.png">
-  <img src="docs/screenshots/settings-dark.png" alt="Spool with four videos, among them a 4K HDR film, and the settings panel open on the 1080p Movie preset">
+  <img src="docs/screenshots/settings-dark.png" alt="Respool with four videos, among them a 4K HDR film, and the settings panel open on the 1080p Movie preset">
 </picture>
 
 <picture>
@@ -33,7 +33,7 @@ audio tracks and channels, subtitles, trimming, file names.
 
 *The screenshots show generated test videos, in light or dark to match your theme.*
 
-Spool's own code is open source under the GNU General Public License, version 3 or later (`LICENSE`).
+Respool's own code is open source under the GNU General Public License, version 3 or later (`LICENSE`).
 Copyright (C) 2026 omso. The app carries its own build of FFmpeg, which is GPL v3 as a whole (see
 [FFmpeg](#ffmpeg) below).
 
@@ -110,12 +110,12 @@ larger file.
 - **File names**: a pattern with `{name}`, `{preset}`, `{resolution}`, `{codec}` and more.
 - **Convert at once**: one video at a time by default (encoders already use every core), up to four.
 
-Spool reads whatever FFmpeg reads: MKV, MP4, MOV, AVI, WebM, MPEG-TS/M2TS, WMV, FLV, DVD VOB and more, with H.264,
+Respool reads whatever FFmpeg reads: MKV, MP4, MOV, AVI, WebM, MPEG-TS/M2TS, WMV, FLV, DVD VOB and more, with H.264,
 HEVC, AV1, VP9, VP8, MPEG-2, MPEG-4, ProRes, DNxHD and others.
 
 ## FFmpeg
 
-Spool does its work with `ffmpeg` and `ffprobe`, which it carries in `Contents/Helpers`. They are built from
+Respool does its work with `ffmpeg` and `ffprobe`, which it carries in `Contents/Helpers`. They are built from
 unmodified official sources by `scripts/build-ffmpeg.sh`: FFmpeg 9.1 with x264, x265 (8- and 10-bit), SVT-AV1 4.3.0,
 dav1d 1.5.5, zimg 3.0.6 and Opus 1.6.1, every library linked in statically, universal (Apple silicon and Intel).
 They have no network access, capture devices or player. `ffprobe`, which only reads files, is a second, smaller
@@ -129,8 +129,8 @@ configure flags) in `Contents/Resources/Licenses`.
 ## Build and run
 
 ```sh
-./build.sh                       # builds build/Spool.app (universal, ad-hoc signed, local use)
-open build/Spool.app
+./build.sh                       # builds build/Respool.app (universal, ad-hoc signed, local use)
+open build/Respool.app
 ```
 
 Requires macOS 26 (Liquid Glass) and Xcode 26 or newer; the script uses Xcode's toolchain. The first build also
@@ -140,29 +140,29 @@ builds FFmpeg (about 20–30 minutes, a 60 MB download) and needs these from Hom
 brew install nasm pkgconf meson cmake ninja autoconf automake libtool
 ```
 
-The FFmpeg build is kept in `~/Library/Caches/Kitedrake/spool-ffmpeg` (`SPOOL_FFMPEG_CACHE` moves it), so later
+The FFmpeg build is kept in `~/Library/Caches/Kitedrake/respool-ffmpeg` (`RESPOOL_FFMPEG_CACHE` moves it), so later
 builds reuse it. The icon is drawn by `icon/make_icon.swift`; run `icon/make-icns.sh` to rebuild
 `Resources/AppIcon.icns`.
 
 ### With omso Builder
 
 The repository describes its build in `omso-build.json`: `build.sh`, the engine tests (`test.sh`), then
-`Spool --self-test`, which makes a short HDR "film" (MKV, letterboxed, a 7.1, a 5.1 and a commentary track,
+`Respool --self-test`, which makes a short HDR "film" (MKV, letterboxed, a 7.1, a 5.1 and a commentary track,
 subtitles, chapters) and a portrait phone clip, converts them with the presets and checks the results.
-**Build & Install** copies `Spool.app` into `/Applications/omso`.
+**Build & Install** copies `Respool.app` into `/Applications/omso`.
 
 Command line (same engine, no window):
 
 ```sh
-build/Spool.app/Contents/MacOS/Spool --convert FILE|FOLDER… [--preset ID] [--out FOLDER] [options]
-build/Spool.app/Contents/MacOS/Spool --convert "Film.mkv" --preset movie-1080p --crop --out ~/Movies/Tablet
-build/Spool.app/Contents/MacOS/Spool --convert Clip.mov --preset under-16 --start 0:12 --end 0:47
-build/Spool.app/Contents/MacOS/Spool --convert ~/Videos --video av1 --quality small --resolution 720 --tracks eng --subs none
-build/Spool.app/Contents/MacOS/Spool --convert Film.mkv --dry-run   # print the ffmpeg commands instead of running them
-build/Spool.app/Contents/MacOS/Spool --info FILE…        # every track
-build/Spool.app/Contents/MacOS/Spool --presets           # preset IDs
-build/Spool.app/Contents/MacOS/Spool --self-test FOLDER
-build/Spool.app/Contents/MacOS/Spool --help              # every option
+build/Respool.app/Contents/MacOS/Respool --convert FILE|FOLDER… [--preset ID] [--out FOLDER] [options]
+build/Respool.app/Contents/MacOS/Respool --convert "Film.mkv" --preset movie-1080p --crop --out ~/Movies/Tablet
+build/Respool.app/Contents/MacOS/Respool --convert Clip.mov --preset under-16 --start 0:12 --end 0:47
+build/Respool.app/Contents/MacOS/Respool --convert ~/Videos --video av1 --quality small --resolution 720 --tracks eng --subs none
+build/Respool.app/Contents/MacOS/Respool --convert Film.mkv --dry-run   # print the ffmpeg commands instead of running them
+build/Respool.app/Contents/MacOS/Respool --info FILE…        # every track
+build/Respool.app/Contents/MacOS/Respool --presets           # preset IDs
+build/Respool.app/Contents/MacOS/Respool --self-test FOLDER
+build/Respool.app/Contents/MacOS/Respool --help              # every option
 ```
 
 ## Updates and releases
@@ -173,7 +173,7 @@ updates and show no update menu items. A release build gets its feed and key fro
 
 | Variable | What it does |
 | --- | --- |
-| `UPDATE_FEED_URL` | the update feed, `<site>/updates/spool/appcast.xml` |
+| `UPDATE_FEED_URL` | the update feed, `<site>/updates/respool/appcast.xml` |
 | `UPDATE_PUBLIC_KEY` | the EdDSA public key; an update signed with any other key is refused |
 | `SIGN_IDENTITY` | codesign identity: a Developer ID for releases (default: ad-hoc) |
 
@@ -187,7 +187,7 @@ git tag -a v1.2.3 -m "First note" -m "Second note" && git push origin v1.2.3
 The Release workflow (`.github/workflows/release.yml`) runs `scripts/release-ci.sh` on a GitHub Mac: it builds with
 the update feed, runs the tests and the self-test, signs and notarizes the app when the Apple secrets are set, signs
 the update when `SPARKLE_PRIVATE_KEY` is set, and publishes a GitHub release with the zip, `update.json` and
-`Spool-<version>-FFmpeg-sources.tar` (a pre-release until it's notarized). kitedrake.com then lists it for download
+`Respool-<version>-FFmpeg-sources.tar` (a pre-release until it's notarized). kitedrake.com then lists it for download
 and, once it's signed and notarized, in the update feed. A push to `main` that changes the workflow or the scripts
 does a dry run without publishing. `scripts/release-ci.sh` is the same file in every Kitedrake app repository:
 change all copies together.
@@ -211,7 +211,7 @@ commentary and picture subtitles and for a rotated 60 fps phone clip (scaling, t
 track selection and names, downmixing, subtitle handling, burn-in, size budgets, trimming); file naming and
 collisions; settings and preset storage; and real conversions with the bundled tools (a 1080p conversion, fitting a
 size, and stopping mid-way leaving no files); which videos go to Apple's hardware decoder; and a stuck ffmpeg being
-stopped. Those last ones are skipped unless `SPOOL_FFMPEG_DIR` points at the
+stopped. Those last ones are skipped unless `RESPOOL_FFMPEG_DIR` points at the
 tools, which `test.sh` does.
 
 ## Known limits
@@ -228,7 +228,7 @@ tools, which `test.sh` does.
 ## Layout
 
 ```text
-Sources/SpoolCore/          engine, no UI
+Sources/RespoolCore/          engine, no UI
   Tools.swift               finding and running ffmpeg and ffprobe
   MediaInfo.swift           what ffprobe says about a file: tracks, HDR, rotation, chapters
   Settings.swift            every setting, its choices and storage
@@ -236,8 +236,8 @@ Sources/SpoolCore/          engine, no UI
   Planner.swift             settings + file → the ffmpeg command (picture, sound, subtitles, size budget)
   Converter.swift           running it: progress, two-pass, size retries, cropping detection, moving into place
   OutputPlanner.swift       output names and folders, collisions, folder scanning
-Sources/Spool/              SwiftUI app: list, bar, settings, command line, self-test, snapshots, updates
-Tests/SpoolCoreTests/       generated fixtures and engine tests
+Sources/Respool/              SwiftUI app: list, bar, settings, command line, self-test, snapshots, updates
+Tests/RespoolCoreTests/       generated fixtures and engine tests
 scripts/build-ffmpeg.sh     the FFmpeg build, and the archive of its sources
 scripts/release-ci.sh       build, test and pack a release (shared by the Kitedrake apps)
 .github/workflows/          the Release workflow

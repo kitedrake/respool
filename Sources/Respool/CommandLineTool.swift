@@ -1,15 +1,15 @@
 import Foundation
-import SpoolCore
+import RespoolCore
 
-/// `Spool --convert …`, `--info …`, `--presets` and `--self-test`: the same engine without the window.
+/// `Respool --convert …`, `--info …`, `--presets` and `--self-test`: the same engine without the window.
 enum CommandLineTool {
     static let usage = """
-    Spool — video converter
+    Respool — video converter
 
-      Spool --convert FILE|FOLDER… [--preset ID] [options]
-      Spool --info FILE…
-      Spool --presets
-      Spool --self-test FOLDER
+      Respool --convert FILE|FOLDER… [--preset ID] [options]
+      Respool --info FILE…
+      Respool --presets
+      Respool --self-test FOLDER
 
     Without --preset, conversions start from "movie-1080p" (see --presets for the others).
     Options (each replaces what the preset says):
@@ -113,7 +113,7 @@ enum CommandLineTool {
             let name = arguments[at + 1].lowercased()
             guard let preset = Preset.builtIn.first(where: { $0.id == name || $0.name.lowercased() == name })
                     ?? Preset.builtIn.first(where: { $0.id.hasPrefix(name) || $0.name.lowercased().hasPrefix(name) }) else {
-                return fail("Unknown preset \(arguments[at + 1]). See Spool --presets.")
+                return fail("Unknown preset \(arguments[at + 1]). See Respool --presets.")
             }
             settings = settings.applying(preset: preset.settings)
             presetName = preset.name

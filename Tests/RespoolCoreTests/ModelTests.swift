@@ -1,5 +1,5 @@
 import XCTest
-@testable import SpoolCore
+@testable import RespoolCore
 
 final class ModelTests: XCTestCase {
     func testResolutionFitsInsideATurnedBoxAndNeverEnlarges() {
@@ -154,7 +154,7 @@ final class ModelTests: XCTestCase {
     }
 
     func testOutputNamesAndCollisions() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("spool-test-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("respool-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let input = folder.appendingPathComponent("Clip.mp4")
