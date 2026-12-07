@@ -141,8 +141,9 @@ brew install nasm pkgconf meson cmake ninja autoconf automake libtool
 ```
 
 The FFmpeg build is kept in `~/Library/Caches/Kitedrake/respool-ffmpeg` (`RESPOOL_FFMPEG_CACHE` moves it), so later
-builds reuse it. The icon is drawn by `icon/make_icon.swift`; run `icon/make-icns.sh` to rebuild
-`Resources/AppIcon.icns`.
+builds reuse it. The icon is drawn by `icon/make_icon.swift` as an Icon Composer document, a near-black tile in light
+and dark mode alike (`icon/AppIcon.icon`); run `icon/make-icns.sh` to rebuild it and compile it into
+`Resources/Assets.car`.
 
 ### With omso Builder
 
