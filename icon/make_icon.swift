@@ -1,5 +1,6 @@
 // Draws the Respool app icon as an Icon Composer document (icon/AppIcon.icon), the same in light and dark mode: a film
-// reel unwinding into a strip of film. Run by icon/make-icns.sh, which compiles it.
+// reel going round between two arrows, Recast's arrows with a reel in place of the sound. Run by icon/make-icns.sh,
+// which compiles it.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -112,53 +113,29 @@ func writeIcon(colour: (CGContext) -> Void, outlines: (CGContext, CGColor) -> Vo
 // MARK: Symbol
 let accent = rgb(0xdb2777)  // pink
 
-// A film reel unwinding: its outline runs on into the bottom edge of a strip of film going off to the right.
-let reel = CGPoint(x: 36, y: 49)
-let reelRadius: CGFloat = 26
-let stripTop = reel.y + reelRadius - 21, stripBottom = reel.y + reelRadius, stripEnd: CGFloat = 88, corner: CGFloat = 4
-/// The strip: from where it leaves the reel along the bottom, round its free end, and back along the top under the reel.
-let strip: CGPath = {
-    let path = CGMutablePath()
-    path.move(to: CGPoint(x: reel.x, y: stripBottom))
-    path.addLine(to: CGPoint(x: stripEnd - corner, y: stripBottom))
-    path.addArc(tangent1End: CGPoint(x: stripEnd, y: stripBottom), tangent2End: CGPoint(x: stripEnd, y: stripTop), radius: corner)
-    path.addArc(tangent1End: CGPoint(x: stripEnd, y: stripTop), tangent2End: CGPoint(x: reel.x, y: stripTop), radius: corner)
-    path.addLine(to: CGPoint(x: reel.x, y: stripTop))
-    return path
-}()
-/// The gap between the reel and the strip's top edge and holes, which run on behind it.
-let gap = circle(reel.x, reel.y, reelRadius + line * 1.25)
-/// The reel's five windows.
+// A film reel (white windows round a dark hub) going round between two arrows: a video turned into another format.
+// The arrows are Recast's, so the two converters look like a pair.
 let windows: [CGPath] = (0..<5).map { i in
-    let c = onCircle(reel.x, reel.y, 13.5, -90 + CGFloat(i) * 72)
-    return circle(c.x, c.y, 6)
+    let c = onCircle(50, 50, 12, -90 + CGFloat(i) * 72)
+    return circle(c.x, c.y, 5.5)
 }
-/// The sprocket holes along both edges of the strip, from its free end back to the reel: only whole pairs, clear of the
-/// gap.
-let holes: CGPath = {
-    let path = CGMutablePath()
-    let size: CGFloat = 3.4
-    for x in stride(from: stripEnd - 3.5, to: reel.x, by: -6.5) {
-        let pair = [CGRect(x: x - size / 2, y: stripTop + 4.2, width: size, height: size),
-                    CGRect(x: x - size / 2, y: stripBottom - 4.2 - size, width: size, height: size)]
-        let nearest = pair.map { hypot($0.minX - reel.x, max($0.minY - reel.y, reel.y - $0.maxY, 0)) }.min()!
-        if nearest < reelRadius + line * 1.25 + 1 { break }
-        for hole in pair { path.addPath(CGPath(roundedRect: hole, cornerWidth: 0.8, cornerHeight: 0.8, transform: nil)) }
-    }
-    return path
-}()
-
 writeIcon(colour: { cg in
-    fill(cg, circle(reel.x, reel.y, reelRadius), accent)
-    for window in windows { clear(cg, window) }
-    fill(cg, circle(reel.x, reel.y, 3), white)
+    fill(cg, circle(50, 50, 22), accent)
+    for window in windows { fill(cg, window, white) }
+    clear(cg, circle(50, 50, 2.8))
 }, outlines: { cg, ink in
-    stroke(cg, strip, ink)
-    fill(cg, holes, ink)
-    // Clear the gap above the strip's bottom edge only, so the reel's outline runs on into it.
-    cg.saveGState()
-    cg.clip(to: CGRect(x: 0, y: 0, width: 100, height: stripBottom - line / 2))
-    clear(cg, gap)
-    cg.restoreGState()
-    stroke(cg, circle(reel.x, reel.y, reelRadius), ink)
+    let arrows = CGMutablePath()
+    for start: CGFloat in [200, 20] {
+        let end = start + 132, head: CGFloat = 7
+        addArc(arrows, 50, 50, 33, from: start, sweep: 132)
+        // The arrowhead at the end of the arc, pointing along it.
+        let tip = onCircle(50, 50, 33, end)
+        let t = end * .pi / 180
+        let back = CGPoint(x: tip.x + sin(t) * head, y: tip.y - cos(t) * head)
+        let side = CGPoint(x: cos(t) * head * 0.8, y: sin(t) * head * 0.8)
+        arrows.move(to: CGPoint(x: back.x + side.x, y: back.y + side.y))
+        arrows.addLine(to: tip)
+        arrows.addLine(to: CGPoint(x: back.x - side.x, y: back.y - side.y))
+    }
+    stroke(cg, arrows, ink)
 })
