@@ -194,8 +194,8 @@ does a dry run without publishing. `scripts/release-ci.sh` is the same file in e
 change all copies together.
 
 Before that, the workflow needs FFmpeg: the first run after `scripts/build-ffmpeg.sh` changes builds it on the
-runner from the pinned sources (2–3 hours on GitHub's Macs) and keeps it in the Actions cache, so later runs skip
-it. GitHub drops cache entries no run has used for 7 days, so a release after a quiet week builds FFmpeg again.
+runner from the pinned sources (about 25 minutes on GitHub's Macs) and keeps it in the Actions cache, so later runs
+skip it. GitHub drops cache entries no run has used for 7 days, so a release after a quiet week builds FFmpeg again.
 
 `FFmpeg-sources.tar` holds every source the FFmpeg build used, exactly as downloaded (Git sources without their
 history), with `SOURCES.txt` and `build-ffmpeg.sh`: what the GPL asks to be offered with the app.

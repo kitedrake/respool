@@ -7,8 +7,9 @@
 # A push to main that changes this file or the scripts, and a manual run, do a dry run: everything but publishing.
 #
 # Respool carries its own FFmpeg build (scripts/build-ffmpeg.sh). The runner builds it from the pinned sources the
-# first time after the script changes, which takes 2–3 hours, and keeps it in the Actions cache; runs while it's cached
-# skip that. GitHub drops cache entries nobody used for 7 days, so a release after a quiet week builds it again.
+# first time after the script changes, which takes about 25 minutes, and keeps it in the Actions cache; runs while
+# it's cached skip that. GitHub drops cache entries nobody used for 7 days, so a release after a quiet week builds it
+# again.
 
 name: Release
 
@@ -59,7 +60,7 @@ jobs:
           brew install nasm pkgconf meson cmake ninja autoconf automake libtool
           sh scripts/build-ffmpeg.sh
 
-      # Saved straight away, so a later failing step doesn't throw away hours of building.
+      # Saved straight away, so a later failing step doesn't throw away the build.
       - name: Keep FFmpeg for the next runs
         if: steps.ffmpeg.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
