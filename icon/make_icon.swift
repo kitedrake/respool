@@ -113,16 +113,15 @@ func writeIcon(colour: (CGContext) -> Void, outlines: (CGContext, CGColor) -> Vo
 // MARK: Symbol
 let accent = rgb(0xdb2777)  // pink
 
-// A film reel (white windows round a dark hub) going round between two arrows: a video turned into another format.
+// A film reel (five white windows) going round between two arrows: a video turned into another format.
 // The arrows are Recast's, so the two converters look like a pair.
 let windows: [CGPath] = (0..<5).map { i in
     let c = onCircle(50, 50, 12, -90 + CGFloat(i) * 72)
-    return circle(c.x, c.y, 5.5)
+    return circle(c.x, c.y, 4.5)
 }
 writeIcon(colour: { cg in
     fill(cg, circle(50, 50, 22), accent)
     for window in windows { fill(cg, window, white) }
-    clear(cg, circle(50, 50, 2.8))
 }, outlines: { cg, ink in
     let arrows = CGMutablePath()
     for start: CGFloat in [200, 20] {
